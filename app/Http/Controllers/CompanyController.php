@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdvertisingPlan;
 use App\Models\Company;
 use Illuminate\Http\Request;
 
@@ -62,8 +63,11 @@ class CompanyController extends Controller
 
     public function destroy(Company $company)
     {
+        // Kuota milik perusahaan ini ikut dihapus (harus sebelum perusahaannya dihapus)
+        AdvertisingPlan::where('company_id', $company->id)->get()->each->delete();
+
         $company->delete();
 
-        return redirect()->route('companies.index')->with('success', 'Perusahaan berhasil dihapus.');
+        return redirect()->route('companies.index')->with('success', 'Perusahaan beserta kuotanya berhasil dihapus.');
     }
 }

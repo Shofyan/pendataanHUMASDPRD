@@ -49,6 +49,7 @@ class AdvertorialController extends Controller
     public function store(Request $request)
     {
         $validated = $this->validateRequest($request);
+        $this->hubungkanKuota($validated);
         $validated['status'] = $this->determineStatus($validated);
         $validated['created_by'] = auth()->id();
 
@@ -73,6 +74,7 @@ class AdvertorialController extends Controller
     public function update(Request $request, Advertorial $advertorial)
     {
         $validated = $this->validateRequest($request);
+        $this->hubungkanKuota($validated);
         $validated['status'] = $this->determineStatus($validated);
 
         if ($request->hasFile('file_kwitansi')) {
@@ -109,6 +111,38 @@ class AdvertorialController extends Controller
             'catatan' => 'nullable|string',
             'file_kwitansi' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
+    }
+
+    // Menyambungkan tayangan ke kuota: cari kuota milik perusahaan + media + bulan tayang
+    private function hubungkanKuota(array &$validated): void
+    {
+        $tayang = \Carbon\Carbon::parse($validated['waktu_tayang']);
+
+        $plan = AdvertisingPlan::where('company_id', $validated['company_id'])
+            ->where('media_id', $validated['media_id'])
+            ->where('bulan', $tayang->month)
+            ->where('tahun', $tayang->year)
+            ->where('kuota', '>', 0)
+            ->first();
+
+        if ($plan) {
+            $validated['plan_id'] = $plan->id;
+            return;
+        }
+
+        // Tidak ada kuota yang cocok: pakai pilihan manual bila valid, selain itu kosong
+        if (!empty($validated['plan_id'])) {
+            $dipilih = AdvertisingPlan::where('id', $validated['plan_id'])
+                ->where('company_id', $validated['company_id'])
+                ->where('media_id', $validated['media_id'])
+                ->exists();
+
+            if ($dipilih) {
+                return;
+            }
+        }
+
+        $validated['plan_id'] = null;
     }
 
     private function determineStatus(array &$validated): string

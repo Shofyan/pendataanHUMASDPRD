@@ -30,15 +30,8 @@
 
             <div class="mb-3">
                 <label class="form-label">Peran</label>
-                @if ($user->id === auth()->id())
-                    <input type="text" class="form-control" value="{{ $user->isAdmin() ? 'Admin' : 'Staff' }}" disabled>
-                    <small class="text-muted">Peran akun yang sedang dipakai tidak bisa diubah.</small>
-                @else
-                    <select name="role" class="form-select">
-                        <option value="staff" @selected(old('role', $user->role) === 'staff')>Staff</option>
-                        <option value="admin" @selected(old('role', $user->role) === 'admin')>Admin</option>
-                    </select>
-                @endif
+                <input type="text" class="form-control" value="{{ $user->isAdmin() ? 'Admin' : 'Staff' }}" disabled>
+                <small class="text-muted">Peran tidak bisa diubah dari website.</small>
             </div>
 
             <div class="mb-3">

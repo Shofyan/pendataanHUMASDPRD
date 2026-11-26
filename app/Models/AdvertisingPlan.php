@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,14 @@ class AdvertisingPlan extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = ['company_id', 'media_id', 'bulan', 'tahun', 'kuota', 'catatan'];
+
+    protected static function booted(): void
+    {
+        // Kuota hanya berlaku selama perusahaan dan medianya masih ada
+        static::addGlobalScope('relasi_aktif', function (Builder $query) {
+            $query->whereHas('company')->whereHas('media');
+        });
+    }
 
     public function company(): BelongsTo
     {

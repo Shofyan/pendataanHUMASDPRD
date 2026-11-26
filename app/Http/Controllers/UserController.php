@@ -32,23 +32,22 @@ class UserController extends Controller
         return view('users.create');
     }
 
+    // Akun baru selalu berperan Staff (dipaksa juga oleh model User)
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
-            'role' => 'required|in:admin,staff',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
         User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'role' => $validated['role'],
             'password' => Hash::make($validated['password']),
         ]);
 
-        return redirect()->route('users.index')->with('success', 'User baru berhasil ditambahkan.');
+        return redirect()->route('users.index')->with('success', 'Akun baru berhasil ditambahkan sebagai Staff.');
     }
 
     public function edit(User $user)
@@ -61,19 +60,12 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'role' => 'nullable|in:admin,staff',
             'password' => 'nullable|string|min:8|confirmed',
         ]);
-
-        // peran akun sendiri tidak boleh diubah (mencegah admin menurunkan dirinya sendiri)
-        $role = ($user->id === Auth::id() || empty($validated['role']))
-            ? $user->role
-            : $validated['role'];
 
         $data = [
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'role' => $role,
         ];
 
         if (!empty($validated['password'])) {
@@ -89,6 +81,10 @@ class UserController extends Controller
     {
         if ($user->id === Auth::id()) {
             return back()->with('error', 'Anda tidak bisa menghapus akun yang sedang dipakai.');
+        }
+
+        if ($user->isAdmin()) {
+            return back()->with('error', 'Akun Admin utama tidak bisa dihapus dari website.');
         }
 
         $user->delete();

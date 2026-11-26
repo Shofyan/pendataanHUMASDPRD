@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdvertisingPlanController;
 use App\Http\Controllers\AdvertorialController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\CompanyReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\LoginController;
@@ -14,7 +15,7 @@ use App\Http\Middleware\SyncOverdueStatus;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1');
 
 Route::redirect('/', '/dashboard');
 
@@ -23,6 +24,9 @@ Route::middleware(['auth', SyncOverdueStatus::class])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/laporan-perusahaan', CompanyReportController::class)->name('dashboard.company-report');
+    Route::get('/dashboard/laporan-perusahaan/pdf', [CompanyReportController::class, 'pdf'])->name('dashboard.company-report.pdf');
+    Route::get('/dashboard/laporan-perusahaan/excel', [CompanyReportController::class, 'excel'])->name('dashboard.company-report.excel');
 
     // Profil sendiri
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -52,7 +56,7 @@ Route::middleware(['auth', SyncOverdueStatus::class])->group(function () {
     Route::get('/kuota', [AdvertisingPlanController::class, 'index'])->name('kuota.index');
     Route::post('/kuota', [AdvertisingPlanController::class, 'store'])->name('kuota.store');
 
-    // Alamat lama /media dialihkan ke halaman kuota (supaya tautan lama tetap jalan)
+    // Alamat lama /media dialihkan ke halaman kuota
     Route::redirect('/media', '/kuota')->name('media.index');
 
     Route::prefix('export')->name('export.')->group(function () {
@@ -64,7 +68,6 @@ Route::middleware(['auth', SyncOverdueStatus::class])->group(function () {
     Route::middleware(AdminOnly::class)->group(function () {
         Route::resource('users', UserController::class)->except(['show']);
 
-        // Data media: tidak ada di menu, hanya bisa dibuka Admin lewat alamat langsung
         Route::prefix('media')->name('media.')->group(function () {
             Route::get('/create', [MediaController::class, 'create'])->name('create');
             Route::post('/', [MediaController::class, 'store'])->name('store');

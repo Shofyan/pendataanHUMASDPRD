@@ -311,6 +311,8 @@
         </div>
     </div>
 
+     @include('dashboard._company-report')
+     
     {{-- Baris 3: kondisi saat ini (tidak mengikuti periode) --}}
     <div class="row g-3 mb-3">
         <div class="col-lg-4">

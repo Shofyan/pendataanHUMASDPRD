@@ -31,33 +31,25 @@
         }
 
         .login-logo {
-            width: 56px;
-            height: 56px;
-            border-radius: 14px;
-            background: #1e3a5f;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.6rem;
-            margin: 0 auto 1rem;
+            width: 56px; height: 56px; border-radius: 14px; background: #1e3a5f; color: #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin: 0 auto 1rem;
         }
+
+        .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #edf2f7; padding: 5px; border-radius: 12px; }
+        .role-switch input { display: none; }
+        .role-switch label {
+            text-align: center; padding: .6rem .5rem; border-radius: 9px; cursor: pointer;
+            font-weight: 600; font-size: .9rem; color: #718096; transition: all .2s; margin: 0;
+        }
+        .role-switch input:checked + label { background: #fff; color: #1e3a5f; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+        .role-hint { font-size: .78rem; color: #718096; text-align: center; margin: .5rem 0 1.25rem; min-height: 1.1rem; }
 
         .form-label { font-weight: 600; font-size: 0.87rem; }
         .form-control { border-radius: 8px; border: 1px solid #e2e8f0; padding: 0.65rem 0.85rem; }
         .form-control:focus { border-color: #3182ce; box-shadow: 0 0 0 3px rgba(49,130,206,0.12); }
         .input-group .btn { border: 1px solid #e2e8f0; border-radius: 0 8px 8px 0; background: #fff; color: #718096; }
 
-        .btn-login {
-            background: #1e3a5f;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            padding: 0.7rem;
-            width: 100%;
-        }
-
+        .btn-login { background: #1e3a5f; color: #fff; border: none; border-radius: 8px; font-weight: 600; padding: 0.7rem; width: 100%; }
         .btn-login:hover { background: #2c5282; color: #fff; }
     </style>
 </head>
@@ -76,6 +68,16 @@
 
         <form action="{{ route('login') }}" method="POST">
             @csrf
+
+            <label class="form-label">Masuk sebagai</label>
+            <div class="role-switch">
+                <input type="radio" name="masuk_sebagai" id="r_staff" value="staff" {{ old('masuk_sebagai', 'staff') === 'staff' ? 'checked' : '' }}>
+                <label for="r_staff"><i class="bi bi-person"></i> Staff</label>
+
+                <input type="radio" name="masuk_sebagai" id="r_admin" value="admin" {{ old('masuk_sebagai') === 'admin' ? 'checked' : '' }}>
+                <label for="r_admin"><i class="bi bi-shield-lock"></i> Admin</label>
+            </div>
+            <p class="role-hint" id="roleHint"></p>
 
             <div class="mb-3">
                 <label class="form-label">Email</label>
@@ -110,6 +112,21 @@
             pwd.type = show ? 'text' : 'password';
             icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
         });
+
+        const hints = {
+            staff: 'Untuk pegawai yang mencatat dan memantau data tayangan.',
+            admin: 'Khusus penanggung jawab website.'
+        };
+
+        function updateHint() {
+            const chosen = document.querySelector('input[name="masuk_sebagai"]:checked');
+            document.getElementById('roleHint').textContent = chosen ? hints[chosen.value] : '';
+        }
+
+        document.querySelectorAll('input[name="masuk_sebagai"]').forEach(function (r) {
+            r.addEventListener('change', updateHint);
+        });
+        updateHint();
     </script>
 </body>
 </html>

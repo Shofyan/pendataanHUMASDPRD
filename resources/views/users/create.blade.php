@@ -14,6 +14,10 @@
             </div>
         @endif
 
+        <div class="alert alert-info py-2 small">
+            <i class="bi bi-info-circle"></i> Akun baru otomatis berperan <strong>Staff</strong>.
+        </div>
+
         <form action="{{ route('users.store') }}" method="POST">
             @csrf
 
@@ -25,15 +29,6 @@
             <div class="mb-3">
                 <label class="form-label">Email</label>
                 <input type="email" name="email" class="form-control" value="{{ old('email') }}" required>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Peran</label>
-                <select name="role" class="form-select" required>
-                    <option value="staff" @selected(old('role', 'staff') === 'staff')>Staff</option>
-                    <option value="admin" @selected(old('role') === 'admin')>Admin</option>
-                </select>
-                <small class="text-muted">Admin dapat mengelola user. Staff hanya mengelola data.</small>
             </div>
 
             <div class="mb-3">

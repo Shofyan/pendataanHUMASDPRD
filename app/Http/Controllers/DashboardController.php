@@ -28,14 +28,12 @@ class DashboardController extends Controller
         $totalBelumDibayar = (float) $base()->whereIn('status', ['belum_dibayar', 'jatuh_tempo'])->sum('nominal');
         $jumlahJatuhTempo = $base()->where('status', 'jatuh_tempo')->count();
 
-        // ===== Perbandingan dengan periode sebelumnya (panjangnya sama) =====
+        // ===== Perbandingan dengan periode sebelumnya =====
         $delta = null;
         $prevText = null;
 
         if ($from) {
-            $days = (int) abs($from->diffInDays($to)) + 1;
-            $prevTo = $from->copy()->subDay();
-            $prevFrom = $prevTo->copy()->subDays($days - 1);
+            [$prevFrom, $prevTo] = $this->previousRange($periode, $from, $to);
 
             $prev = fn () => Advertorial::query()
                 ->whereBetween('tanggal_kwitansi', [$prevFrom->toDateString(), $prevTo->toDateString()]);
@@ -268,7 +266,8 @@ class DashboardController extends Controller
                 return ['last3m', '3 bulan terakhir', $today->copy()->subMonthsNoOverflow(2)->startOfMonth(), $today->copy()];
 
             case 'this_year':
-                return ['this_year', 'Tahun ini', $today->copy()->startOfYear(), $today->copy()];
+                // Seluruh tahun berjalan (termasuk kwitansi bertanggal ke depan)
+                return ['this_year', 'Tahun ini', $today->copy()->startOfYear(), $today->copy()->endOfYear()->startOfDay()];
 
             case 'last_year':
                 $y = $today->copy()->subYear();
@@ -278,8 +277,30 @@ class DashboardController extends Controller
                 return ['all', 'Semua waktu', null, null];
 
             default:
-                return ['this_month', 'Bulan ini', $today->copy()->startOfMonth(), $today->copy()];
+                // Seluruh bulan berjalan (termasuk kwitansi bertanggal ke depan)
+                return ['this_month', 'Bulan ini', $today->copy()->startOfMonth(), $today->copy()->endOfMonth()->startOfDay()];
         }
+    }
+
+    // Periode pembanding: bulan penuh sebelumnya, tahun penuh sebelumnya, atau rentang sepanjang sama
+    private function previousRange(string $periode, Carbon $from, Carbon $to): array
+    {
+        if (in_array($periode, ['this_month', 'last_month'], true)) {
+            $prevFrom = $from->copy()->subMonthNoOverflow()->startOfMonth();
+
+            return [$prevFrom, $prevFrom->copy()->endOfMonth()->startOfDay()];
+        }
+
+        if (in_array($periode, ['this_year', 'last_year'], true)) {
+            $prevFrom = $from->copy()->subYear()->startOfYear();
+
+            return [$prevFrom, $prevFrom->copy()->endOfYear()->startOfDay()];
+        }
+
+        $days = (int) abs($from->diffInDays($to)) + 1;
+        $prevTo = $from->copy()->subDay();
+
+        return [$prevTo->copy()->subDays($days - 1), $prevTo];
     }
 
     // Selisih dalam persen; 'baru' bila periode sebelumnya kosong
