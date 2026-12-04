@@ -20,7 +20,10 @@ docker compose up -d --build
 Open **http://localhost:8001**. In the local environment, the sample seed also creates
 the Admin and Staff accounts listed above. Select the matching role on the login form.
 Existing accounts and passwords are preserved when reseeding. The Docker entrypoint
-keeps the Admin signing key in the storage volume so it survives rebuilds.
+keeps the application encryption key and Admin signing key in the storage volume
+so sessions and Admin access survive rebuilds. A dedicated session cookie avoids
+collisions with other Laravel applications on localhost. After updating from an
+older Docker setup, reload the login page before submitting the form again.
 Docker builds PHP dependencies and Vite assets, waits for MySQL, runs migrations,
 and seeds 10 fictional companies, 4 media outlets, 60 monthly advertising plans,
 and 60 advertorials covering the current month and the preceding five months.

@@ -17,7 +17,6 @@ WORKDIR /var/www/html
 COPY . .
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader \
     && cp .env.example .env \
-    && php artisan key:generate --force \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY --from=assets /app/public/build ./public/build
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf

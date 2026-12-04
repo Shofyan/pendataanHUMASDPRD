@@ -6,6 +6,7 @@ services:
     environment:
       APP_ENV: local
       APP_DEBUG: "true"
+      SESSION_COOKIE: humas_dprd_session
       APP_URL: "http://localhost:${APP_PORT:-8001}"
       DB_CONNECTION: mysql
       DB_HOST: db
